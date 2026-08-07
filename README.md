@@ -11,7 +11,7 @@ Du benötigst **keine** Python-Kenntnisse oder Programmierkenntnisse, um die App
 ### 1. Download
 Klicke auf den folgenden Button, um die neueste Version für Windows herunterzuladen:
 
-[![Download Windows Release](https://img.shields.io/badge/Download-Windows_v1.0.0-blue?style=for-the-badge&logo=windows)](https://github.com/S0nnick/Festival-Schichtplanapp/releases/latest)
+[![Download Windows Release](https://img.shields.io/badge/Download-Windows_v0.9.0-blue?style=for-the-badge&logo=windows)](https://github.com/S0nnick/Festival-Schichtplanapp/releases/latest)
 
 *(Alternativ findest du die Datei rechts auf der GitHub-Seite unter **Releases**).*
 
