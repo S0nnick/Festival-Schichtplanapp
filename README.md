@@ -39,6 +39,7 @@ Um Konflikte mit anderen Python-Projekten zu vermeiden, empfiehlt es sich, das P
 ```bash
 git clone https://github.com/S0nnick/Festival-Schichtplanapp.git
 cd Festival-Schichtplanapp
+```
 
 ---
 
