@@ -1,6 +1,8 @@
 # PyInstaller Build-Ordner & Dateien
 build/
 dist/
+*.zip
+*.exe
 *.spec
 
 # Python Cache
