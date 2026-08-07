@@ -4,6 +4,7 @@ dist/
 *.zip
 *.exe
 *.spec
+venv/
 
 # Python Cache
 __pycache__/
