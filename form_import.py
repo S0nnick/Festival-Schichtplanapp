@@ -5,6 +5,7 @@ import streamlit as st
 
 # Feld: (Titel, Stichwörter in der Frage). Reihenfolge = Priorität beim Erkennen.
 FIELDS = {
+    "aufbau": ("Aufbautage", r"aufbau"),
     "erkl": ("Erfahrung Installation", r"install|erklär"),
     "rep": ("Erfahrung Reparatur", r"reparat|reparier"),
     "partner": ("Wunschpartner", r"partner|mit wem|zusammen"),
@@ -18,11 +19,25 @@ DAY = r"\b(mo|di|mi|do|fr|sa|so)(?:\b|ntag|enstag|ttwoch|nnerstag|eitag|mstag|nn
 
 def guess_shifts(text, labels):
     t = text.lower()
-    day, hour = re.search(DAY, t), re.search(r"\b(\d{1,2})(?::\d\d|\s*(?:uhr|h\b|-|–|bis))", t)
+    day = re.search(DAY, t)
     if not day:
         return []
-    return [l for l in labels if l[:2].lower() == day[1]
-            and (not hour or int(l[3:5]) == int(hour[1]))]
+    days = ["mo", "di", "mi", "do", "fr", "sa", "so"]
+    rng = re.search(r"\b(\d{1,2})(?::\d\d)?\s*(?:uhr\s*)?(?:-|–|bis)\s*(\d{1,2})", t)
+    one = re.search(r"\b(\d{1,2})(?::\d\d|\s*(?:uhr|h\b))", t)
+    if rng:
+        start, end = int(rng[1]), int(rng[2])
+        end += 24 if end <= start else 0
+    elif one:
+        start, end = int(one[1]), int(one[1]) + 1
+    else:
+        return [l for l in labels if l[:2].lower() == day[1]]
+    hits = []
+    for l in labels:  # alle Schichten, die im Zeitraum beginnen (auch nach Mitternacht)
+        offset = (days.index(l[:2].lower()) - days.index(day[1])) % 7
+        if offset < 2 and start <= offset * 24 + int(l[3:5]) < end:
+            hits.append(l)
+    return hits
 
 def guess_level(text):
     t = text.lower().strip()
@@ -124,19 +139,23 @@ def render(labels, inst, rep):
             continue
         nums = [int(n) for n in re.findall(r"\d+", get("count"))]
         d = get("doppel").lower()
+        a = get("aufbau").lower()
+        number = re.search(r"\d+", a)
+        aufbau = (int(number[0]) if number else
+                  len(re.findall(DAY, a)) or (1 if re.search(r"\bja\b", a) else 0))
         people[name.lower()] = {  # bei doppelter Abgabe zählt die letzte
             "Name": name,
             "Erklaeren": level_map.get(("erkl", get("erkl")), inst[0]),
             "Reparatur": level_map.get(("rep", get("rep")), rep[0]),
-            "Wunschanzahl": max(nums) if nums else None,
+            "Wunschanzahl": "-".join(map(str, sorted({min(nums), max(nums)}))) if nums else None,
             "Wunschpartner": ", ".join(dict.fromkeys(partner_map[a] for a in split_names(get("partner")) if partner_map[a])),
             "Doppelschicht": "Nein" if "nein" in d else "Ja" if re.search(r"\bja\b", d) else "Egal",
-            "Aufbau_Tage": 0}
+            "Aufbau_Tage": aufbau}
         for f in ("wish", "block"):
             choices[f"{f}_{name}"] = sorted({l for a in split(get(f)) for l in shift_map[a]},
                                             key=labels.index)
     st.session_state.people_df = pd.DataFrame(list(people.values())).astype(
-        {"Wunschanzahl": "Int64"})
+        {"Wunschanzahl": "string"})
     st.session_state.pop("people", None)
     st.session_state.update(choices)
     st.session_state.imported = len(people)
